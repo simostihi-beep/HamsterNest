@@ -154,5 +154,5 @@ def test_cage_cleanliness_decays():
     assert cage["cleanliness"] == 100.0 - 2 * config.CAGE_CLEANLINESS_DECAY_PER_HOUR
     assert cage["cooldowns"] == {"clean": 3 * HOUR}
     stats.decay_cage(cage, 10 * HOUR)
-    assert cage["cleanliness"] == 0.0
+    assert cage["cleanliness"] == 100.0 - 12 * config.CAGE_CLEANLINESS_DECAY_PER_HOUR
     assert cage["cooldowns"] == {}
