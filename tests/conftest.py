@@ -45,3 +45,14 @@ def conn(db_path):
     db.init_db(connection)
     yield connection
     connection.close()
+
+
+@pytest.fixture
+def game(conn, fake_clock):
+    """A bootstrapped game database with a fixed clock and seeded shelter."""
+    import random
+
+    from game.logic import hamsters as logic
+
+    logic.bootstrap_game(conn, rng=random.Random(1234))
+    return conn
