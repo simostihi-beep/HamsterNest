@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('cage.title') }} · {{ t('app.title') }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="section__head">
+    <div>
+      <h1>{{ t('cage.title') }}</h1>
+      <p class="section__sub">{{ t('cage.subtitle') }}</p>
+    </div>
+    <div class="cage-stats" id="cage-stats"></div>
+  </div>
+
+  <div class="tabs" id="cage-tabs" role="tablist" aria-label="{{ t('cage.title') }}" hidden></div>
+
+  <div class="card cage-wrap">
+    <div class="cage" id="cage-stage">
+      <div class="cage__bars" aria-hidden="true"></div>
+      <div class="cage__floor" aria-hidden="true"></div>
+      <div class="cage__items" id="cage-items">
+        <p class="empty">{{ t('home.loading') }}</p>
+      </div>
+      <div class="cage__hamsters" id="cage-hamsters"></div>
+    </div>
+  </div>
+  <p class="section__sub cage-hint">{{ t('cage.hint') }}</p>
+
+  <div class="section__head section__head--sub">
+    <div>
+      <h2>{{ t('cage.tray_title') }}</h2>
+      <p class="section__sub">{{ t('cage.tray_subtitle') }}</p>
+    </div>
+  </div>
+  <div id="cage-tray" class="card cage-tray">
+    <p class="empty">{{ t('home.loading') }}</p>
+  </div>
+</section>
+{% endblock %}

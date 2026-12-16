@@ -1,112 +1,17 @@
+/* HamsterNest app: HUD, home, hamster care, daily gift and polling. */
 (function () {
   'use strict';
 
-  var t = window.t;
+  var HN = window.HN;
+  var t = HN.t;
+  var esc = HN.esc;
+  var fmt = HN.t;
   var art = window.HamsterArt;
-  var STAT_KEYS = ['hunger', 'thirst', 'energy', 'hygiene', 'morale', 'health'];
+  var STAT_KEYS = HN.STAT_KEYS;
   var CARE_ACTIONS = ['water', 'pet', 'play', 'sleep', 'clean'];
   var CATEGORY_ORDER = { food: 0, care: 1, cage: 2, toys: 3, accessories: 4 };
   var page = document.body.dataset.page;
   var pollMs = ((window.APP_CONFIG && window.APP_CONFIG.pollSeconds) || 5) * 1000;
-
-  var App = {
-    state: null,
-    busy: false,
-    transient: new Map()
-  };
-
-  var SEED_ICON = '<svg class="chip__icon" viewBox="0 0 24 24" aria-hidden="true">' +
-    '<path d="M12 2c4.2 3.2 7 7.2 7 11.2A7 7 0 0 1 5 13.2C5 9.2 7.8 5.2 12 2z" fill="#B9783F"/>' +
-    '<path d="M12 6.2c2.3 2.4 3.8 5 3.8 7.2a3.8 3.8 0 0 1-7.6 0c0-2.2 1.5-4.8 3.8-7.2z" fill="#E7B475"/></svg>';
-
-  function esc(value) {
-    return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
-    });
-  }
-
-  function fmt(key, params) {
-    return t(key, params);
-  }
-
-  // -------------------------------------------------------------------------
-  // API and toast
-  // -------------------------------------------------------------------------
-  async function api(path, options) {
-    var opts = Object.assign({ headers: {} }, options || {});
-    if (opts.body !== undefined && typeof opts.body !== 'string') {
-      opts.headers['Content-Type'] = 'application/json';
-      opts.body = JSON.stringify(opts.body);
-    }
-    var response;
-    try {
-      response = await fetch(path, opts);
-    } catch (err) {
-      throw { message: fmt('error.network') };
-    }
-    var data = null;
-    try {
-      data = await response.json();
-    } catch (err) {
-      data = null;
-    }
-    if (!response.ok) {
-      throw (data && data.error) ? data.error : { message: fmt('error.generic') };
-    }
-    return data;
-  }
-
-  function showToast(message, kind) {
-    var el = document.getElementById('toast');
-    if (!el) return;
-    el.textContent = message;
-    el.className = 'toast is-visible' + (kind === 'error' ? ' toast--error' : '');
-    clearTimeout(showToast.timer);
-    showToast.timer = setTimeout(function () {
-      el.className = 'toast';
-    }, 3200);
-  }
-
-  // -------------------------------------------------------------------------
-  // Animations
-  // -------------------------------------------------------------------------
-  function desiredAnimation(h) {
-    var tr = App.transient.get(h.id);
-    if (tr) {
-      if (tr.until > Date.now()) return tr.animation;
-      App.transient.delete(h.id);
-    }
-    if (h.sleeping) return 'sleeping';
-    if (h.sick) return 'sick';
-    return 'idle';
-  }
-
-  function applyAnimation(el, h) {
-    var name = 'hamster hamster--' + desiredAnimation(h);
-    if (el.className !== name) el.className = name;
-  }
-
-  function setTransient(h, animation, ms) {
-    App.transient.set(h.id, { animation: animation, until: Date.now() + ms });
-    setTimeout(function () {
-      var current = App.transient.get(h.id);
-      if (current && current.until <= Date.now()) {
-        App.transient.delete(h.id);
-        updateAllAnimations();
-      }
-    }, ms + 80);
-  }
-
-  function updateAllAnimations() {
-    if (!App.state) return;
-    document.querySelectorAll('[data-role="hamster-anim"], [data-role="mini-anim"]').forEach(function (el) {
-      var card = el.closest('[data-hamster-id]');
-      if (!card) return;
-      var id = Number(card.dataset.hamsterId);
-      var hamster = App.state.hamsters.find(function (h) { return h.id === id; });
-      if (hamster) applyAnimation(el, hamster);
-    });
-  }
 
   // -------------------------------------------------------------------------
   // HTML builders
@@ -179,7 +84,7 @@
   function miniCardHtml(h) {
     return '<article class="card pet-card mini-card" data-hamster-id="' + h.id + '">' +
       '<div class="pet-card__stage pet-card__stage--mini">' +
-        '<div class="hamster hamster--' + desiredAnimation(h) + '" data-role="mini-anim">' + art.svg(h) + '</div>' +
+        '<div class="' + HN.animationName(h) + '" data-role="hamster-anim">' + art.svg(h) + '</div>' +
       '</div>' +
       '<div class="pet-card__body">' +
         '<h3 class="pet-card__name">' + esc(h.name) + '</h3>' +
@@ -193,7 +98,7 @@
   function careCardHtml(h) {
     return '<article class="card pet-card care-card" data-hamster-id="' + h.id + '">' +
       '<div class="pet-card__stage">' +
-        '<div class="hamster" data-role="hamster-anim">' + art.svg(h) + '</div>' +
+        '<div class="hamster" data-role="hamster-anim"></div>' +
         '<div class="pet-card__status" data-role="status"></div>' +
       '</div>' +
       '<div class="pet-card__body">' +
@@ -231,13 +136,23 @@
   // Rendering
   // -------------------------------------------------------------------------
   function renderHud() {
-    var player = App.state.player;
+    var player = HN.state.player;
     var seedsEl = document.getElementById('hud-seeds');
     var levelEl = document.getElementById('hud-level');
     if (seedsEl) {
-      seedsEl.innerHTML = SEED_ICON + '<span>' + esc(fmt('hud.seeds', { count: player.seeds })) + '</span>';
+      seedsEl.innerHTML = HN.SEED_ICON + '<span>' + esc(fmt('hud.seeds', { count: player.seeds })) + '</span>';
     }
     if (levelEl) levelEl.textContent = fmt('hud.level', { level: player.level });
+
+    var bonusButton = document.getElementById('daily-bonus-btn');
+    if (bonusButton) {
+      var bonus = player.daily_bonus || { available: false, amount: 0 };
+      bonusButton.hidden = !bonus.available;
+      if (bonus.available) {
+        bonusButton.textContent = fmt('hud.daily_bonus', { amount: bonus.amount });
+        bonusButton.disabled = HN.busy;
+      }
+    }
 
     var devSelect = document.getElementById('dev-time-scale');
     if (devSelect) {
@@ -254,7 +169,7 @@
   }
 
   function renderHome() {
-    var state = App.state;
+    var state = HN.state;
     var player = state.player;
     var shelterGrid = document.getElementById('shelter-grid');
     var subtitle = document.getElementById('shelter-subtitle');
@@ -280,7 +195,7 @@
   }
 
   function renderMiniList(container) {
-    var hamsters = App.state.hamsters;
+    var hamsters = HN.state.hamsters;
     if (!hamsters.length) {
       if (container.dataset.signature !== 'empty') {
         container.innerHTML = '<p class="empty">' + esc(fmt('home.no_hamsters')) + '</p>';
@@ -297,14 +212,14 @@
       var card = container.querySelector('.mini-card[data-hamster-id="' + h.id + '"]');
       if (!card) return;
       updateStatRows(card, h.stats);
-      var anim = card.querySelector('[data-role="mini-anim"]');
-      if (anim) applyAnimation(anim, h);
+      var anim = card.querySelector('[data-role="hamster-anim"]');
+      if (anim) HN.applyAnimation(anim, h);
     });
   }
 
   function itemOptions(state) {
     var entries = Object.keys(state.inventory).filter(function (id) {
-      return state.inventory[id] > 0 && state.items[id];
+      return state.inventory[id] > 0 && state.items[id] && state.items[id].kind === 'consumable';
     });
     entries.sort(function (a, b) {
       var ca = CATEGORY_ORDER[state.items[a].category];
@@ -318,7 +233,7 @@
   function renderHamstersPage() {
     var container = document.getElementById('hamsters-list');
     if (!container) return;
-    var hamsters = App.state.hamsters;
+    var hamsters = HN.state.hamsters;
 
     if (!hamsters.length) {
       if (container.dataset.signature !== 'empty') {
@@ -334,7 +249,7 @@
       container.innerHTML = hamsters.map(careCardHtml).join('');
       container.dataset.signature = signature;
     }
-    var inventorySignature = JSON.stringify(App.state.inventory);
+    var inventorySignature = JSON.stringify(HN.state.inventory) + '|' + HN.busy;
     hamsters.forEach(function (h) {
       var card = container.querySelector('.care-card[data-hamster-id="' + h.id + '"]');
       if (card) updateCareCard(card, h, inventorySignature);
@@ -366,29 +281,29 @@
         anim.innerHTML = art.svg(h);
         card.dataset.look = look;
       }
-      applyAnimation(anim, h);
+      HN.applyAnimation(anim, h);
     }
 
     var select = card.querySelector('[data-role="item-select"]');
     var giveButton = card.querySelector('[data-care="use_item"]');
-    var available = itemOptions(App.state);
+    var available = itemOptions(HN.state);
     if (select) {
       if (select.dataset.options !== inventorySignature) {
         var previous = select.value;
         select.innerHTML = available.length
           ? available.map(function (id) {
               return '<option value="' + esc(id) + '">' + esc(fmt('item.' + id + '.name')) +
-                ' x' + App.state.inventory[id] + '</option>';
+                ' x' + HN.state.inventory[id] + '</option>';
             }).join('')
           : '<option value="">' + esc(fmt('care.no_items')) + '</option>';
         select.dataset.options = inventorySignature;
         if (previous && available.indexOf(previous) !== -1) select.value = previous;
       }
-      select.disabled = App.busy || h.sleeping || !available.length;
+      select.disabled = HN.busy || h.sleeping || !available.length;
     }
-    if (giveButton) giveButton.disabled = App.busy || h.sleeping || !available.length;
+    if (giveButton) giveButton.disabled = HN.busy || h.sleeping || !available.length;
 
-    var cage = App.state.player.cages.find(function (c) { return c.id === h.cage_id; });
+    var cage = HN.state.player.cages.find(function (c) { return c.id === h.cage_id; });
     card.querySelectorAll('[data-action="care"]').forEach(function (button) {
       var action = button.dataset.care;
       if (action === 'use_item') return;
@@ -402,41 +317,45 @@
         button.disabled = true;
       } else {
         button.textContent = baseLabel;
-        button.disabled = App.busy || h.sleeping;
+        button.disabled = HN.busy || h.sleeping;
       }
     });
   }
 
   function render() {
-    if (!App.state) return;
+    if (!HN.state) return;
     renderHud();
-    if (page === 'home') renderHome();
-    if (page === 'hamsters') renderHamstersPage();
+    var pageRenderer = HN.pages[page];
+    if (pageRenderer) pageRenderer();
   }
+
+  HN.render = render;
+  HN.page('home', renderHome);
+  HN.page('hamsters', renderHamstersPage);
 
   // -------------------------------------------------------------------------
   // Actions
   // -------------------------------------------------------------------------
-  async function handleAdopt(button) {
-    if (App.busy) return;
-    App.busy = true;
+  HN.on('adopt', async function (button) {
+    if (HN.busy) return;
+    HN.busy = true;
     button.disabled = true;
     try {
-      var result = await api('/api/adopt', { method: 'POST', body: { slot: Number(button.dataset.slot) } });
-      App.busy = false;
-      App.state = result.state;
-      if (result.hamster) setTransient(result.hamster, 'happy', 2600);
+      var result = await HN.api('/api/adopt', { method: 'POST', body: { slot: Number(button.dataset.slot) } });
+      HN.busy = false;
+      HN.setState(result.state);
+      if (result.hamster) HN.setTransient(result.hamster, 'happy', 2600);
       render();
-      showToast(result.message);
+      HN.showToast(result.message);
     } catch (err) {
-      App.busy = false;
+      HN.busy = false;
       render();
-      showToast(err.message || fmt('error.generic'), 'error');
+      HN.showToast(err.message || fmt('error.generic'), 'error');
     }
-  }
+  });
 
-  async function handleCare(button) {
-    if (App.busy) return;
+  HN.on('care', async function (button) {
+    if (HN.busy) return;
     var hamsterId = Number(button.dataset.hamsterId);
     var action = button.dataset.care;
     var itemId = null;
@@ -445,66 +364,83 @@
       var select = card ? card.querySelector('[data-role="item-select"]') : null;
       itemId = select ? select.value : '';
       if (!itemId) {
-        showToast(fmt('care.no_items'), 'error');
+        HN.showToast(fmt('care.no_items'), 'error');
         return;
       }
     }
-    App.busy = true;
+    HN.busy = true;
     button.disabled = true;
     try {
-      var result = await api('/api/hamsters/' + hamsterId + '/care', {
+      var result = await HN.api('/api/hamsters/' + hamsterId + '/care', {
         method: 'POST',
         body: { action: action, item_id: itemId }
       });
-      App.busy = false;
-      App.state = result.state;
+      HN.busy = false;
+      HN.setState(result.state);
       if (result.hamster) {
         var ms = result.animation === 'happy' ? 2400 : 3600;
-        setTransient(result.hamster, result.animation, ms);
+        HN.setTransient(result.hamster, result.animation, ms);
       }
       render();
-      showToast(result.message);
+      HN.showToast(result.message);
     } catch (err) {
-      App.busy = false;
+      HN.busy = false;
       render();
-      showToast(err.message || fmt('error.generic'), 'error');
+      HN.showToast(err.message || fmt('error.generic'), 'error');
     }
-  }
+  });
 
-  async function handleRename(button) {
-    if (App.busy) return;
+  HN.on('rename', async function (button) {
+    if (HN.busy) return;
     var hamsterId = Number(button.dataset.hamsterId);
-    var hamster = App.state.hamsters.find(function (h) { return h.id === hamsterId; });
+    var hamster = HN.state.hamsters.find(function (h) { return h.id === hamsterId; });
     if (!hamster) return;
     var proposed = window.prompt(fmt('hamster.rename_prompt', { name: hamster.name }), hamster.name);
     if (proposed === null) return;
     try {
-      var result = await api('/api/hamsters/' + hamsterId, { method: 'PATCH', body: { name: proposed } });
-      App.state = result.state;
+      var result = await HN.api('/api/hamsters/' + hamsterId, { method: 'PATCH', body: { name: proposed } });
+      HN.setState(result.state);
       render();
-      showToast(result.message);
+      HN.showToast(result.message);
     } catch (err) {
-      showToast(err.message || fmt('error.generic'), 'error');
+      HN.showToast(err.message || fmt('error.generic'), 'error');
     }
-  }
+  });
+
+  HN.on('daily-bonus', async function (button) {
+    if (HN.busy) return;
+    HN.busy = true;
+    button.disabled = true;
+    try {
+      var result = await HN.api('/api/daily-bonus', { method: 'POST', body: {} });
+      HN.busy = false;
+      HN.setState(result.state);
+      render();
+      HN.showToast(result.message);
+    } catch (err) {
+      HN.busy = false;
+      render();
+      HN.showToast(err.message || fmt('error.generic'), 'error');
+    }
+  });
 
   async function handleTimeScaleChange(event) {
     var select = event.target;
     try {
-      var result = await api('/api/dev/time-scale', { method: 'POST', body: { scale: Number(select.value) } });
-      App.state = result.state;
+      var result = await HN.api('/api/dev/time-scale', { method: 'POST', body: { scale: Number(select.value) } });
+      HN.setState(result.state);
       render();
-      showToast(result.message);
+      HN.showToast(result.message);
     } catch (err) {
-      showToast(err.message || fmt('error.generic'), 'error');
+      HN.showToast(err.message || fmt('error.generic'), 'error');
       render();
     }
   }
 
   async function refresh() {
-    if (App.busy) return;
+    if (HN.busy || HN.isDragging()) return;
     try {
-      App.state = await api('/api/state');
+      HN.setState(await HN.api('/api/state'));
       render();
     } catch (err) {
       // Keep the last good state on screen; the next poll may recover.
@@ -512,15 +448,6 @@
   }
 
   function init() {
-    document.addEventListener('click', function (event) {
-      var button = event.target.closest('[data-action]');
-      if (!button) return;
-      var action = button.dataset.action;
-      if (action === 'adopt') handleAdopt(button);
-      else if (action === 'care') handleCare(button);
-      else if (action === 'rename') handleRename(button);
-    });
-
     var devSelect = document.getElementById('dev-time-scale');
     if (devSelect) devSelect.addEventListener('change', handleTimeScaleChange);
 

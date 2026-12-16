@@ -18,10 +18,13 @@
       <nav class="nav" aria-label="{{ t('nav.label') }}">
         <a class="nav__link {% if page == 'home' %}is-active{% endif %}" href="{{ url_for('pages.home') }}">{{ t('nav.home') }}</a>
         <a class="nav__link {% if page == 'hamsters' %}is-active{% endif %}" href="{{ url_for('pages.hamsters') }}">{{ t('nav.hamsters') }}</a>
+        <a class="nav__link {% if page == 'cage' %}is-active{% endif %}" href="{{ url_for('pages.cage') }}">{{ t('nav.cage') }}</a>
+        <a class="nav__link {% if page == 'shop' %}is-active{% endif %}" href="{{ url_for('pages.shop') }}">{{ t('nav.shop') }}</a>
       </nav>
       <div class="hud" aria-live="polite">
         <span class="chip chip--seeds" id="hud-seeds" title="{{ t('hud.seeds_label') }}"></span>
         <span class="chip chip--level" id="hud-level"></span>
+        <button type="button" class="btn btn--small btn--bonus" id="daily-bonus-btn" data-action="daily-bonus" hidden></button>
       </div>
     </div>
   </header>
@@ -54,11 +57,17 @@
       lang: {{ lang|tojson }},
       devMode: {{ game_config.DEV_MODE|tojson }},
       offlineCapHours: {{ game_config.OFFLINE_CAP_HOURS|tojson }},
+      shopCategories: {{ game_config.SHOP_CATEGORIES|list|tojson }},
+      comfortMoralePerHour: {{ game_config.COMFORT_MORALE_PER_HOUR|tojson }},
       pollSeconds: 5
     };
   </script>
   <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
   <script src="{{ url_for('static', filename='js/hamster.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/icons.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/core.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/shop.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/cage.js') }}"></script>
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>

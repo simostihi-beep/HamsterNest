@@ -13,3 +13,13 @@ def home():
 @bp.get("/hamsters")
 def hamsters():
     return render_template("hamsters.html", page="hamsters")
+
+
+@bp.get("/cage")
+def cage():
+    return render_template("cage.html", page="cage")
+
+
+@bp.get("/shop")
+def shop():
+    return render_template("shop.html", page="shop")

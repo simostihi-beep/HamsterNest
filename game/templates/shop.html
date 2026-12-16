@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('shop.title') }} · {{ t('app.title') }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="section__head">
+    <div>
+      <h1>{{ t('shop.title') }}</h1>
+      <p class="section__sub">{{ t('shop.subtitle') }}</p>
+    </div>
+  </div>
+  <div class="tabs" id="shop-tabs" role="tablist" aria-label="{{ t('shop.title') }}"></div>
+  <div id="shop-grid" class="grid grid--shop">
+    <p class="empty">{{ t('home.loading') }}</p>
+  </div>
+
+  <div class="section__head section__head--sub">
+    <div>
+      <h2>{{ t('inventory.title') }}</h2>
+      <p class="section__sub">{{ t('inventory.subtitle') }}</p>
+    </div>
+  </div>
+  <div id="inventory-panel" class="card inventory-panel">
+    <p class="empty">{{ t('home.loading') }}</p>
+  </div>
+</section>
+{% endblock %}

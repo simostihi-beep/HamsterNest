@@ -3,6 +3,7 @@
 from flask import Blueprint, jsonify, request
 
 from .. import db, i18n
+from ..logic import cages, shop
 from ..logic import hamsters as logic
 from ..logic.errors import GameError
 
@@ -65,5 +66,65 @@ def dev_time_scale():
     return jsonify({
         "time_scale": scale,
         "message": i18n.t("dev.time_scale_saved", scale=scale),
+        "state": logic.get_state(conn),
+    })
+
+
+# ---------------------------------------------------------------------------
+# Shop and daily gift
+# ---------------------------------------------------------------------------
+@bp.post("/shop/buy")
+def shop_buy():
+    data = _json_body()
+    conn = db.get_db()
+    result = shop.buy(conn, data.get("item_id"), data.get("quantity", 1))
+    result["state"] = logic.get_state(conn)
+    return jsonify(result)
+
+
+@bp.post("/daily-bonus")
+def daily_bonus():
+    conn = db.get_db()
+    result = shop.claim_daily_bonus(conn)
+    result["state"] = logic.get_state(conn)
+    return jsonify(result)
+
+
+# ---------------------------------------------------------------------------
+# Cage items
+# ---------------------------------------------------------------------------
+@bp.post("/cages/<int:cage_id>/items")
+def cage_place(cage_id):
+    data = _json_body()
+    conn = db.get_db()
+    placed = cages.place_item(conn, cage_id, data.get("item_id"), data.get("x"), data.get("y"))
+    return jsonify({
+        "placed": placed,
+        "message": i18n.t("cage.placed", name=placed["name"]),
+        "state": logic.get_state(conn),
+    })
+
+
+@bp.patch("/cage-items/<int:placed_id>")
+def cage_move(placed_id):
+    data = _json_body()
+    if "x" not in data or "y" not in data:
+        raise GameError("bad_request")
+    conn = db.get_db()
+    placed = cages.move_item(conn, placed_id, data["x"], data["y"])
+    return jsonify({
+        "placed": placed,
+        "message": i18n.t("cage.saved"),
+        "state": logic.get_state(conn),
+    })
+
+
+@bp.delete("/cage-items/<int:placed_id>")
+def cage_remove(placed_id):
+    conn = db.get_db()
+    result = cages.remove_item(conn, placed_id)
+    return jsonify({
+        "item_id": result["item_id"],
+        "message": i18n.t("cage.removed", name=result["name"]),
         "state": logic.get_state(conn),
     })
