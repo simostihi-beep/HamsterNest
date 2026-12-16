@@ -1,0 +1,17 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+
+# Local data
+*.db
+*.sqlite3
+instance/
+
+# Test and tool caches
+.pytest_cache/
+.coverage
+htmlcov/
