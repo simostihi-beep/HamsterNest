@@ -19,7 +19,7 @@ def test_state_endpoint(client):
     response = client.get("/api/state")
     assert response.status_code == 200
     data = response.get_json()
-    assert set(data) == {"player", "hamsters", "shelter", "inventory", "items"}
+    assert set(data) == {"player", "hamsters", "shelter", "inventory", "items", "shop", "cage_view"}
     assert data["player"]["seeds"] == config.STARTING_SEEDS
     assert len(data["shelter"]) == config.SHELTER_OFFER_COUNT
     assert data["hamsters"] == []

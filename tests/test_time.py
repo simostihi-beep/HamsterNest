@@ -174,7 +174,7 @@ def test_cage_cleanliness_decays_over_time(game, fake_clock):
 def test_get_state_returns_player_hamsters_shelter_and_items(game, fake_clock):
     logic.adopt(game, 1, rng=random.Random(13))
     state = logic.get_state(game)
-    assert set(state) == {"player", "hamsters", "shelter", "inventory", "items"}
+    assert set(state) == {"player", "hamsters", "shelter", "inventory", "items", "shop", "cage_view"}
     assert state["player"]["seeds"] == config.STARTING_SEEDS
     assert state["player"]["next_adoption_cost"] == config.ADOPTION_COST
     assert len(state["hamsters"]) == 1

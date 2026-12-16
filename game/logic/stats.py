@@ -26,10 +26,11 @@ def stage_for_age(age_seconds):
     return config.GROWTH_STAGES[min(index, len(config.GROWTH_STAGES) - 1)]
 
 
-def apply_elapsed(hamster, dt_seconds):
+def apply_elapsed(hamster, dt_seconds, comfort=0.0):
     """Advance `hamster` (a dict) by `dt_seconds` of game time.
 
     Updates stats, sleep state, sickness, cooldowns, age and stage in place.
+    `comfort` is the total comfort of the cage items and adds morale over time.
     The step is capped at OFFLINE_CAP_HOURS. Returns the same dict.
     """
     dt = float(dt_seconds)
@@ -65,6 +66,9 @@ def apply_elapsed(hamster, dt_seconds):
         hours_awake = awake_dt / 3600.0
         for key, rate in config.DECAY_PER_HOUR.items():
             hamster[key] -= rate * mods.get(key + "_decay", 1.0) * hours_awake
+
+    if comfort and float(comfort) > 0:
+        hamster["morale"] += float(comfort) * config.COMFORT_MORALE_PER_HOUR * (dt / 3600.0)
 
     hamster["sleeping"] = 1 if sleeping else 0
     hamster["sleep_remaining"] = max(0.0, sleep_remaining)

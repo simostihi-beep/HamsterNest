@@ -6,7 +6,7 @@ import random
 
 import config
 from .. import db, i18n
-from . import clock, genetics, stats
+from . import cages as cage_logic, clock, genetics, shop as shop_logic, stats
 from .errors import GameError
 from .inventory import add_item, inventory_map, inventory_quantity, take_item
 
@@ -211,10 +211,11 @@ def tick(conn, now=None):
     scale = db.get_number(conn, "time_scale", config.DEFAULT_TIME_SCALE)
     dt = min(real_elapsed * max(0.0, scale), config.OFFLINE_CAP_HOURS * 3600.0)
 
+    comfort = cage_logic.comfort_by_cage(conn)
     rows = conn.execute("SELECT * FROM hamsters WHERE cage_id IS NOT NULL").fetchall()
     for row in rows:
         hamster = row_to_hamster(row)
-        stats.apply_elapsed(hamster, dt)
+        stats.apply_elapsed(hamster, dt, comfort=comfort.get(hamster["cage_id"], 0.0))
         save_hamster_state(conn, hamster, now)
 
     for row in conn.execute("SELECT * FROM cages").fetchall():
@@ -313,12 +314,16 @@ def get_state(conn, now=None):
             "SELECT * FROM hamsters WHERE cage_id IS NOT NULL ORDER BY id"
         ).fetchall()
     ]
+    player = player_info(conn)
+    player["daily_bonus"] = shop_logic.daily_bonus_info(conn)
     return {
-        "player": player_info(conn),
+        "player": player,
         "hamsters": hamsters,
         "shelter": shelter_offers(conn),
         "inventory": inventory_map(conn),
         "items": public_items(),
+        "shop": shop_logic.public_shop(conn),
+        "cage_view": cage_logic.cage_overview(conn),
     }
 
 
@@ -500,13 +505,18 @@ def care(conn, hamster_id, action, item_id=None, now=None):
         _check_cooldown(cooldowns, "play")
         if float(hamster["energy"]) < config.PLAY_MIN_ENERGY:
             raise GameError("too_tired", name=name)
+        slots = cage_logic.placed_slots(conn, hamster["cage_id"])
+        toy_bonus = 1.0 + config.PLAY_TOY_MORALE_BONUS * slots.count("toy")
+        animation = "running" if "wheel" in slots else "playing"
         hamster["energy"] = float(hamster["energy"]) - config.PLAY_ENERGY_COST
-        hamster["morale"] = float(hamster["morale"]) + config.PLAY_MORALE * mods.get("play_morale", 1.0)
+        hamster["morale"] = float(hamster["morale"]) + (
+            config.PLAY_MORALE * mods.get("play_morale", 1.0) * toy_bonus
+        )
         hamster["affection"] = float(hamster["affection"]) + config.PLAY_AFFECTION * mods.get("affection_gain", 1.0)
         hamster["hygiene"] = float(hamster["hygiene"]) - config.PLAY_HYGIENE_COST
         cooldowns["play"] = config.CARE_COOLDOWNS["play"]
         return _finish_care(
-            conn, hamster, now, "play", "playing", i18n.t("care.success.play", name=name)
+            conn, hamster, now, "play", animation, i18n.t("care.success.play", name=name)
         )
 
     # action == "clean": shared cage cooldown
