@@ -1,0 +1,1 @@
+"""HamsterNest application package."""
