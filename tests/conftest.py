@@ -56,3 +56,17 @@ def game(conn, fake_clock):
 
     logic.bootstrap_game(conn, rng=random.Random(1234))
     return conn
+
+
+@pytest.fixture
+def app(db_path, fake_clock):
+    """Flask app with its own temporary database and a fake clock."""
+    from game import create_app
+
+    application = create_app({"TESTING": True, "DATABASE": db_path})
+    yield application
+
+
+@pytest.fixture
+def client(app):
+    return app.test_client()

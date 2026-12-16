@@ -20,6 +20,11 @@ DEFAULT_TIME_SCALE = 1
 TIME_SCALE_OPTIONS = (1, 10, 60, 600)
 DEV_MODE = True
 
+# Local web server. app.py uses PORT from the environment, or picks the first
+# free port from this list.
+HOST = "127.0.0.1"
+PORT_CANDIDATES = (5000, 5001, 5050, 8080, 8765)
+
 # ---------------------------------------------------------------------------
 # Economy
 # ---------------------------------------------------------------------------

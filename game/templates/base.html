@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ t('app.title') }}{% endblock %}</title>
+  <meta name="description" content="{{ t('app.tagline') }}">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-page="{{ page }}">
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="{{ url_for('pages.home') }}">
+        <img class="brand__logo" src="{{ url_for('static', filename='img/favicon.svg') }}" alt="" width="40" height="40">
+        <span class="brand__name">{{ t('app.title') }}</span>
+      </a>
+      <nav class="nav" aria-label="{{ t('nav.label') }}">
+        <a class="nav__link {% if page == 'home' %}is-active{% endif %}" href="{{ url_for('pages.home') }}">{{ t('nav.home') }}</a>
+        <a class="nav__link {% if page == 'hamsters' %}is-active{% endif %}" href="{{ url_for('pages.hamsters') }}">{{ t('nav.hamsters') }}</a>
+      </nav>
+      <div class="hud" aria-live="polite">
+        <span class="chip chip--seeds" id="hud-seeds" title="{{ t('hud.seeds_label') }}"></span>
+        <span class="chip chip--level" id="hud-level"></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <p>{{ t('footer.note', hours=game_config.OFFLINE_CAP_HOURS|int) }}</p>
+      {% if game_config.DEV_MODE %}
+      <details class="devpanel">
+        <summary>{{ t('dev.title') }}</summary>
+        <label class="devpanel__row" for="dev-time-scale">
+          <span>{{ t('dev.time_scale') }}</span>
+          <select id="dev-time-scale" class="select select--small"></select>
+        </label>
+        <p class="devpanel__hint">{{ t('dev.time_scale_hint') }}</p>
+      </details>
+      {% endif %}
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    window.I18N = {{ i18n_json|safe }};
+    window.APP_CONFIG = {
+      lang: {{ lang|tojson }},
+      devMode: {{ game_config.DEV_MODE|tojson }},
+      offlineCapHours: {{ game_config.OFFLINE_CAP_HOURS|tojson }},
+      pollSeconds: 5
+    };
+  </script>
+  <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/hamster.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

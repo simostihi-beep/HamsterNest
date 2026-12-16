@@ -96,6 +96,7 @@
   "care.success.sleep": "{name} curls up for a nap.",
   "care.success.clean": "The cage is fresh and clean.",
   "care.busy": "Wait {seconds} s",
+  "care.cooldown_button": "{label} ({seconds} s)",
   "item.sunflower_seeds.name": "Sunflower Seeds",
   "item.sunflower_seeds.desc": "A crunchy everyday snack.",
   "item.carrot_crunch.name": "Carrot Crunch",

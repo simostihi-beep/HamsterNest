@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}{{ t('hamsters.title') }} · {{ t('app.title') }}{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="section__head">
+    <div>
+      <h1>{{ t('hamsters.title') }}</h1>
+      <p class="section__sub">{{ t('hamsters.subtitle') }}</p>
+    </div>
+    <a class="btn btn--soft" href="{{ url_for('pages.home') }}">{{ t('hamsters.adopt_more') }}</a>
+  </div>
+  <div id="hamsters-list" class="hamster-list">
+    <p class="empty">{{ t('home.loading') }}</p>
+  </div>
+</section>
+{% endblock %}

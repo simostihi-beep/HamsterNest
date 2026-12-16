@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero card">
+  <div class="hero__text">
+    <h1>{{ t('home.title') }}</h1>
+    <p>{{ t('home.subtitle') }}</p>
+  </div>
+  <img class="hero__art" src="{{ url_for('static', filename='img/hamster-hero.svg') }}" alt="" width="220" height="183">
+</section>
+
+<section class="section" aria-labelledby="shelter-title">
+  <div class="section__head">
+    <h2 id="shelter-title">{{ t('home.shelter_title') }}</h2>
+    <p id="shelter-subtitle" class="section__sub">{{ t('home.loading') }}</p>
+  </div>
+  <div id="shelter-grid" class="grid grid--shelter">
+    <p class="empty">{{ t('home.loading') }}</p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="my-hamsters-title">
+  <div class="section__head">
+    <h2 id="my-hamsters-title">{{ t('home.my_hamsters_title') }}</h2>
+    <a class="link" href="{{ url_for('pages.hamsters') }}">{{ t('home.go_to_hamsters') }}</a>
+  </div>
+  <div id="home-hamsters" class="grid grid--mini">
+    <p class="empty">{{ t('home.loading') }}</p>
+  </div>
+</section>
+{% endblock %}
