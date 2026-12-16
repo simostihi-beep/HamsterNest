@@ -30,6 +30,8 @@ PORT_CANDIDATES = (5000, 5001, 5050, 8080, 8765)
 # ---------------------------------------------------------------------------
 STARTING_SEEDS = 120
 ADOPTION_COST = 60
+DAILY_BONUS_SEEDS = 25
+MAX_PURCHASE_QUANTITY = 10
 STARTING_INVENTORY = {
     "sunflower_seeds": 4,
     "carrot_crunch": 2,
@@ -170,8 +172,23 @@ GENETICS = {
 }
 
 # ---------------------------------------------------------------------------
-# Items. `kind` is "consumable" for items used on a hamster.
+# Shop and cage items
+# ---------------------------------------------------------------------------
+SHOP_CATEGORIES = ("food", "cage", "toys", "accessories", "care")
+# How many placed items of each slot one cage can hold.
+CAGE_SLOT_LIMITS = {"bedding": 1, "bed": 1, "wheel": 1, "house": 1, "nest": 1, "toy": 3, "decor": 4}
+# Each comfort point from placed items adds this much morale per hour.
+COMFORT_MORALE_PER_HOUR = 0.2
+# Each placed toy adds this share of extra morale to the play action.
+PLAY_TOY_MORALE_BONUS = 0.1
+ITEM_POSITION_MIN = 0.0
+ITEM_POSITION_MAX = 100.0
+
+# ---------------------------------------------------------------------------
+# Items. `kind` is "consumable" (given to a hamster), "placeable" (put in a
+# cage, with `slot` and `comfort`) or "wearable" (dress-up, with `slot`).
 # `effects` are stat changes (or "affection") applied when the item is given.
+# `level` is the player level needed to buy the item.
 # ---------------------------------------------------------------------------
 ITEMS = {
     # Food
@@ -203,5 +220,92 @@ ITEMS = {
     "medicine": {
         "category": "care", "kind": "consumable", "price": 25, "level": 1, "icon": "medicine",
         "cures": True, "effects": {},
+    },
+    # Cage
+    "soft_bedding": {
+        "category": "cage", "kind": "placeable", "slot": "bedding", "price": 15, "level": 1,
+        "icon": "bedding", "comfort": 1,
+    },
+    "cosy_bed": {
+        "category": "cage", "kind": "placeable", "slot": "bed", "price": 35, "level": 1,
+        "icon": "bed", "comfort": 3,
+    },
+    "running_wheel": {
+        "category": "cage", "kind": "placeable", "slot": "wheel", "price": 45, "level": 1,
+        "icon": "wheel", "comfort": 4,
+    },
+    "wooden_house": {
+        "category": "cage", "kind": "placeable", "slot": "house", "price": 55, "level": 2,
+        "icon": "house", "comfort": 5,
+    },
+    "fluffy_nest": {
+        "category": "cage", "kind": "placeable", "slot": "nest", "price": 40, "level": 2,
+        "icon": "nest", "comfort": 2,
+    },
+    "little_lamp": {
+        "category": "cage", "kind": "placeable", "slot": "decor", "price": 20, "level": 1,
+        "icon": "lamp", "comfort": 2,
+    },
+    "flower_pot": {
+        "category": "cage", "kind": "placeable", "slot": "decor", "price": 24, "level": 1,
+        "icon": "flowerpot", "comfort": 3,
+    },
+    "bunting_flags": {
+        "category": "cage", "kind": "placeable", "slot": "decor", "price": 30, "level": 2,
+        "icon": "bunting", "comfort": 4,
+    },
+    "star_mobile": {
+        "category": "cage", "kind": "placeable", "slot": "decor", "price": 40, "level": 3,
+        "icon": "mobile", "comfort": 5,
+    },
+    # Toys
+    "chew_blocks": {
+        "category": "toys", "kind": "placeable", "slot": "toy", "price": 18, "level": 1,
+        "icon": "blocks", "comfort": 1,
+    },
+    "ball_toy": {
+        "category": "toys", "kind": "placeable", "slot": "toy", "price": 22, "level": 1,
+        "icon": "ball", "comfort": 2,
+    },
+    "tunnel": {
+        "category": "toys", "kind": "placeable", "slot": "toy", "price": 26, "level": 1,
+        "icon": "tunnel", "comfort": 2,
+    },
+    "seesaw": {
+        "category": "toys", "kind": "placeable", "slot": "toy", "price": 35, "level": 2,
+        "icon": "seesaw", "comfort": 3,
+    },
+    "swing": {
+        "category": "toys", "kind": "placeable", "slot": "toy", "price": 50, "level": 3,
+        "icon": "swing", "comfort": 4,
+    },
+    # Accessories
+    "bow_tie": {
+        "category": "accessories", "kind": "wearable", "slot": "accessory", "price": 30,
+        "level": 1, "icon": "bowtie",
+    },
+    "flower_clip": {
+        "category": "accessories", "kind": "wearable", "slot": "accessory", "price": 35,
+        "level": 1, "icon": "flowerclip",
+    },
+    "scarf": {
+        "category": "accessories", "kind": "wearable", "slot": "accessory", "price": 50,
+        "level": 2, "icon": "scarf",
+    },
+    "glasses": {
+        "category": "accessories", "kind": "wearable", "slot": "accessory", "price": 60,
+        "level": 3, "icon": "glasses",
+    },
+    "straw_hat": {
+        "category": "accessories", "kind": "wearable", "slot": "hat", "price": 35,
+        "level": 1, "icon": "strawhat",
+    },
+    "acorn_cap": {
+        "category": "accessories", "kind": "wearable", "slot": "hat", "price": 45,
+        "level": 2, "icon": "acorncap",
+    },
+    "crown": {
+        "category": "accessories", "kind": "wearable", "slot": "hat", "price": 120,
+        "level": 4, "icon": "crown",
     },
 }

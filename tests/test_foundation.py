@@ -87,3 +87,23 @@ def test_config_has_strings_for_every_game_key():
         assert "hamster.coat." + phenotype in table
     for phenotype in config.GENETICS["pattern"]["phenotypes"].values():
         assert "hamster.pattern." + phenotype in table
+    for category in config.SHOP_CATEGORIES:
+        assert "shop.category." + category in table
+    for slot in config.CAGE_SLOT_LIMITS:
+        assert "shop.slot." + slot in table
+    assert "shop.slot.hat" in table
+    assert "shop.slot.accessory" in table
+
+
+def test_items_have_valid_shop_fields():
+    for item_id, spec in config.ITEMS.items():
+        assert spec["category"] in config.SHOP_CATEGORIES, item_id
+        assert isinstance(spec["price"], int) and spec["price"] > 0, item_id
+        assert isinstance(spec["level"], int) and spec["level"] >= 1, item_id
+        assert spec["kind"] in {"consumable", "placeable", "wearable"}, item_id
+        assert spec.get("icon"), item_id
+        if spec["kind"] == "placeable":
+            assert spec["slot"] in config.CAGE_SLOT_LIMITS, item_id
+            assert spec["comfort"] > 0, item_id
+        if spec["kind"] == "wearable":
+            assert spec["slot"] in {"hat", "accessory"}, item_id
